@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#FFFFFF" android:orientation="vertical" android:padding="22dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Настройки" android:textColor="#263044" android:textSize="25sp" android:textStyle="bold"/>
+    <LinearLayout android:id="@+id/profileRow" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="24dp"
+        android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
+        <TextView android:layout_width="54dp" android:layout_height="54dp"
+            android:background="@drawable/photo_placeholder" android:gravity="center" android:text="👤" android:textSize="24sp"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_marginStart="14dp" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/tvUserName" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="Пользователь" android:textColor="#263044"
+                android:textStyle="bold" android:textSize="16sp"/>
+            <TextView android:id="@+id/tvUserEmail" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="#777783" android:textSize="13sp"/>
+        </LinearLayout>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="›" android:textSize="28sp" android:textColor="#777783"/>
+    </LinearLayout>
+    <TextView android:id="@+id/rowBookings" android:layout_width="match_parent" android:layout_height="56dp"
+        android:gravity="center_vertical" android:text="Мои бронирования" android:textColor="#263044" android:textSize="16sp"/>
+    <TextView android:id="@+id/rowTheme" android:layout_width="match_parent" android:layout_height="56dp"
+        android:gravity="center_vertical" android:text="Тема" android:textColor="#263044" android:textSize="16sp"/>
+    <TextView android:id="@+id/rowNotifications" android:layout_width="match_parent" android:layout_height="56dp"
+        android:gravity="center_vertical" android:text="Уведомления" android:textColor="#263044" android:textSize="16sp"/>
+    <TextView android:id="@+id/rowAddCar" android:layout_width="match_parent" android:layout_height="56dp"
+        android:gravity="center_vertical" android:text="Подключить свой автомобиль" android:textColor="#263044" android:textSize="16sp"/>
+    <TextView android:id="@+id/rowHelp" android:layout_width="match_parent" android:layout_height="56dp"
+        android:gravity="center_vertical" android:text="Помощь" android:textColor="#263044" android:textSize="16sp"/>
+    <TextView android:id="@+id/rowInvite" android:layout_width="match_parent" android:layout_height="56dp"
+        android:gravity="center_vertical" android:text="Пригласи друга" android:textColor="#263044" android:textSize="16sp"/>
+    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <include layout="@layout/view_bottom_navigation"/>
+</LinearLayout>
