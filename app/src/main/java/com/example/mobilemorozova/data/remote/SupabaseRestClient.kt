@@ -1,0 +1,210 @@
+package com.example.mobilemorozova.data.remote
+
+import android.content.Context
+import android.net.Uri
+import com.example.mobilemorozova.BuildConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+/** Supabase REST/Auth/Storage client. Uses only the publishable key in the Android app. */
+class SupabaseRestClient(context: Context) {
+    private val prefs = context.getSharedPreferences("supabase_session", Context.MODE_PRIVATE)
+    private val baseUrl = BuildConfig.SUPABASE_URL.trimEnd('/')
+    private val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
+    val accessToken: String? get() = prefs.getString("access_token", null)
+    val userId: String? get() = prefs.getString("user_id", null)
+
+
+    private fun request(
+        path: String,
+        method: String,
+        body: String? = null,
+        bearer: String? = null,
+        contentType: String = "application/json",
+        bytes: ByteArray? = null,
+        extraHeaders: Map<String, String> = emptyMap()
+    ): String {
+
+        check(
+            apiKey.isNotBlank() &&
+                    apiKey != "REPLACE_WITH_PUBLISHABLE_KEY"
+        ) {
+            "Добавьте SUPABASE_PUBLISHABLE_KEY в local.properties."
+        }
+
+        val connection = (
+                URL("$baseUrl$path").openConnection() as HttpURLConnection
+                ).apply {
+
+                instanceFollowRedirects = false
+
+                requestMethod = method
+                connectTimeout = 20000
+                readTimeout = 20000
+
+                setRequestProperty("apikey", apiKey)
+                setRequestProperty(
+                    "Authorization",
+                    "Bearer ${bearer ?: apiKey}"
+                )
+
+                // Тип отправляемых данных
+                setRequestProperty("Content-Type", contentType)
+
+                if (bytes != null || body != null) {
+                    doOutput = true
+                }
+
+                extraHeaders.forEach { (key, value) ->
+                    setRequestProperty(key, value)
+                }
+            }
+
+        // Отправка тела запроса
+        if (bytes != null) {
+            connection.outputStream.use { output ->
+                output.write(bytes)
+            }
+        } else if (body != null) {
+            connection.outputStream.use { output ->
+                output.write(body.toByteArray(Charsets.UTF_8))
+            }
+        }
+
+        // Получение ответа
+        val code = connection.responseCode
+
+        android.util.Log.d(
+            "SUPABASE_HTTP",
+            """
+        METHOD: $method
+        PATH: $path
+        REQUEST CONTENT TYPE: ${connection.getRequestProperty("Content-Type")}
+        RESPONSE CODE: $code
+        """.trimIndent()
+        )
+
+        val stream = if (code in 200..299) {
+            connection.inputStream
+        } else {
+            connection.errorStream
+        }
+
+        val response = stream?.bufferedReader()?.use {
+            it.readText()
+        }.orEmpty()
+
+        connection.disconnect()
+
+        if (code !in 200..299) {
+
+            val message = try {
+                JSONObject(response).optString("msg")
+                    .ifBlank {
+                        JSONObject(response).optString("message")
+                    }
+                    .ifBlank {
+                        response
+                    }
+            } catch (_: Exception) {
+                response
+            }
+
+            throw IllegalStateException(
+                """
+            Ошибка Supabase: HTTP $code
+            Метод: $method
+            Адрес: $path
+            Ответ сервера: $message
+            """.trimIndent()
+            )
+        }
+
+        return response
+    }
+
+
+    suspend fun signUp(email: String, password: String): String = withContext(Dispatchers.IO) {
+        val json = JSONObject().put("email", email).put("password", password)
+        val result = JSONObject(request("/auth/v1/signup", "POST", json.toString()))
+        val user = result.optJSONObject("user") ?: result
+        val id = user.optString("id")
+        val session = result.optJSONObject("session")
+        saveSession(result, id)
+        id
+    }
+
+    suspend fun signIn(email: String, password: String) = withContext(Dispatchers.IO) {
+        val result = JSONObject(request("/auth/v1/token?grant_type=password", "POST",
+            JSONObject().put("email", email).put("password", password).toString()))
+        saveSession(result, result.optJSONObject("user")?.optString("id"))
+    }
+
+    suspend fun saveProfile(profile: JSONObject) = withContext(Dispatchers.IO) {
+        val id = userId ?: throw IllegalStateException("Сессия пользователя не найдена. Подтвердите email и войдите в аккаунт.")
+        profile.put("id", id)
+        request("/rest/v1/profiles", "POST", profile.toString(), accessToken,
+            extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal"))
+    }
+
+    suspend fun uploadPhoto(context: Context, uri: Uri, fileName: String): String = withContext(Dispatchers.IO) {
+        val uid = userId ?: throw IllegalStateException("Нет активной сессии Supabase.")
+        val token = accessToken ?: throw IllegalStateException("Нет токена авторизации.")
+        val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
+        val data = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            ?: throw IllegalStateException("Не удалось прочитать выбранное изображение.")
+        val path = "$uid/$fileName"
+        request("/storage/v1/object/user-documents/$path", "POST", bearer = token,
+            contentType = mime, bytes = data, extraHeaders = mapOf("x-upsert" to "true"))
+        path
+    }
+
+    suspend fun signOut() = withContext(Dispatchers.IO) {
+        accessToken?.let { request("/auth/v1/logout", "POST", bearer = it) }
+        prefs.edit().clear().apply()
+    }
+
+    suspend fun fetchCurrentUserId(access: String): String = withContext(Dispatchers.IO) {
+        val result = JSONObject(request("/auth/v1/user", "GET", bearer = access))
+        val uid = result.optString("id")
+        if (uid.isBlank()) throw IllegalStateException("Supabase не вернул идентификатор пользователя.")
+        uid
+    }
+
+    fun saveOAuthTokens(access: String, uid: String) {
+        prefs.edit().putString("access_token", access).putString("user_id", uid).apply()
+    }
+
+    private fun saveSession(json: JSONObject?, fallbackId: String?) {
+        if (json == null) return
+        val token = json.optString("access_token")
+        val uid = json.optJSONObject("user")?.optString("id")?.takeIf { it.isNotBlank() } ?: fallbackId
+        if (token.isNotBlank()) prefs.edit().putString("access_token", token).apply()
+        if (!uid.isNullOrBlank()) prefs.edit().putString("user_id", uid).apply()
+    }
+
+    suspend fun testConnection(): String =
+        withContext(Dispatchers.IO) {
+
+            val response = request(
+                path = "/auth/v1/settings",
+                method = "GET"
+            )
+
+            "Соединение с Supabase успешно!"
+        }
+
+    suspend fun testDatabase(): String =
+        withContext(Dispatchers.IO) {
+
+            request(
+                path = "/rest/v1/profiles?select=id&limit=1",
+                method = "GET"
+            )
+
+            "Подключение к таблице profiles успешно!"
+        }
+}
