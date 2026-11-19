@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.example.mobilemorozova.R
 import com.example.mobilemorozova.presentation.ViewModelFactory
-import com.example.mobilemorozova.presentation.login.LoginActivity
+import com.example.mobilemorozova.presentation.auth.AuthChoiceActivity
 import com.example.mobilemorozova.presentation.main.MainActivity
 import com.example.mobilemorozova.presentation.nointernet.NoInternetActivity
 import com.example.mobilemorozova.presentation.onboarding.OnboardingActivity
@@ -27,7 +27,7 @@ class SplashActivity : AppCompatActivity() {
             val target = when (destination) {
                 SplashDestination.NO_INTERNET -> NoInternetActivity::class.java
                 SplashDestination.ONBOARDING -> OnboardingActivity::class.java
-                SplashDestination.LOGIN -> LoginActivity::class.java
+                SplashDestination.LOGIN -> AuthChoiceActivity::class.java
                 SplashDestination.MAIN -> MainActivity::class.java
             }
             startActivity(Intent(this, target))
