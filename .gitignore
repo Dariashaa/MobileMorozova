@@ -13,3 +13,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+secrets.properties
+*.jks
+*.keystore
+.env
+.env.*
+google-services.json
+EOF
