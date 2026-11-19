@@ -1,5 +1,6 @@
 package com.example.mobilemorozova.presentation.splash
 
+import android.content.SharedPreferences
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -13,7 +14,8 @@ enum class SplashDestination { NO_INTERNET, ONBOARDING, LOGIN, MAIN }
 
 class SplashViewModel(
     private val networkRepository: NetworkRepository,
-    private val onboardingRepository: OnboardingRepository
+    private val onboardingRepository: OnboardingRepository,
+    private val sessionPreferences: SharedPreferences
 ) : ViewModel() {
 
     private val _destination = MutableLiveData<SplashDestination>()
@@ -31,8 +33,10 @@ class SplashViewModel(
         }
     }
 
-    // Заглушка: токена пока нет, появится вместе с авторизацией
-    private fun isTokenValid(): Boolean = false
+    // Проверяем сохранённую сессию Supabase, чтобы пользователь не входил заново при каждом запуске.
+    private fun isTokenValid(): Boolean =
+        !sessionPreferences.getString("access_token", null).isNullOrBlank() &&
+        !sessionPreferences.getString("user_id", null).isNullOrBlank()
 
     companion object {
         private const val SPLASH_DELAY_MS = 2500L
