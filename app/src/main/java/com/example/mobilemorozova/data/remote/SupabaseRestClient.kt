@@ -207,4 +207,92 @@ class SupabaseRestClient(context: Context) {
 
             "Подключение к таблице profiles успешно!"
         }
+
+
+    suspend fun getCars(query: String? = null): List<JSONObject> = withContext(Dispatchers.IO) {
+        val filter = if (query.isNullOrBlank()) "" else
+            "&or=(brand.ilike.*${Uri.encode(query)}*,model.ilike.*${Uri.encode(query)}*)"
+        val response = request(
+            "/rest/v1/cars?select=id,brand,model,price_per_day,transmission,fuel_type,image_url,address,is_available&is_available=eq.true&order=created_at.desc$filter",
+            "GET",
+            bearer = accessToken
+        )
+        val array = org.json.JSONArray(response)
+        (0 until array.length()).map { array.getJSONObject(it) }
+    }
+
+    suspend fun getMyProfile(): JSONObject = withContext(Dispatchers.IO) {
+        val id = userId ?: throw IllegalStateException("Не найден идентификатор пользователя.")
+        val response = request(
+            "/rest/v1/profiles?id=eq.${Uri.encode(id)}&select=*",
+            "GET",
+            bearer = accessToken
+        )
+        val array = org.json.JSONArray(response)
+        if (array.length() == 0) throw IllegalStateException("Профиль пользователя не найден.")
+        array.getJSONObject(0)
+    }
+
+    suspend fun updatePassword(newPassword: String) = withContext(Dispatchers.IO) {
+        val token = accessToken ?: throw IllegalStateException("Нет активной сессии.")
+        request(
+            "/auth/v1/user",
+            "PUT",
+            JSONObject().put("password", newPassword).toString(),
+            token
+        )
+    }
+
+    suspend fun updateProfilePhoto(path: String) = withContext(Dispatchers.IO) {
+        val id = userId ?: throw IllegalStateException("Не найден идентификатор пользователя.")
+        val body = JSONObject().put("profile_photo_path", path)
+        request(
+            "/rest/v1/profiles?id=eq.${Uri.encode(id)}",
+            "PATCH",
+            body.toString(),
+            accessToken,
+            extraHeaders = mapOf("Prefer" to "return=minimal")
+        )
+    }
+
+    suspend fun createBooking(carId: String, startDate: String, endDate: String,
+                              totalPrice: Double, insurancePrice: Double, deposit: Double) =
+        withContext(Dispatchers.IO) {
+            val uid = userId ?: throw IllegalStateException("Войдите в аккаунт, чтобы оформить бронирование.")
+            val body = JSONObject()
+                .put("user_id", uid)
+                .put("car_id", carId)
+                .put("start_date", startDate)
+                .put("end_date", endDate)
+                .put("total_price", totalPrice)
+                .put("insurance_price", insurancePrice)
+                .put("deposit", deposit)
+                .put("status", "active")
+            request("/rest/v1/bookings", "POST", body.toString(), accessToken,
+                extraHeaders = mapOf("Prefer" to "return=minimal"))
+        }
+
+    suspend fun getMyBookings(): List<JSONObject> = withContext(Dispatchers.IO) {
+        val uid = userId ?: throw IllegalStateException("Не найден пользователь.")
+        val response = request(
+            "/rest/v1/bookings?user_id=eq.${Uri.encode(uid)}&select=id,car_id,start_date,end_date,total_price,insurance_price,deposit,status,cars(brand,model,image_url)&order=created_at.desc",
+            "GET", bearer = accessToken
+        )
+        val array = org.json.JSONArray(response)
+        (0 until array.length()).map { array.getJSONObject(it) }
+    }
+
+    suspend fun getSignedPhotoUrl(path: String): String = withContext(Dispatchers.IO) {
+        val token = accessToken ?: throw IllegalStateException("Нет активной сессии.")
+        val response = JSONObject(
+            request(
+                "/storage/v1/object/sign/user-documents/${Uri.encode(path).replace("%2F", "/")}",
+                "POST",
+                JSONObject().put("expiresIn", 3600).toString(),
+                token
+            )
+        )
+        "$baseUrl${response.optString("signedURL")}"
+    }
+
 }
