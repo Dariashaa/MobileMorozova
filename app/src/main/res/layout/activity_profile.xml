@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FFFFFF">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/btnBack"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:text="Профиль"
+            android:layout_marginTop="50px"
+            android:textColor="#202633"
+            android:textSize="14sp"
+            android:fontFamily="@font/montserrat_semibold" />
+
+        <FrameLayout
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="20dp">
+
+            <ImageView
+                android:id="@+id/ivAvatar"
+                android:layout_width="82dp"
+                android:layout_height="82dp"
+                android:layout_gravity="center"
+                android:background="@drawable/photo_placeholder"
+                android:clipToOutline="true"
+                android:contentDescription="Фотография профиля"
+                android:scaleType="centerCrop"
+                android:src="@drawable/photo_placeholder" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnChangeAvatar"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="bottom|end"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:text="✎"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                app:backgroundTint="#35134D"
+                app:cornerRadius="12dp"
+                app:icon="@null" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvProfileName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="Иван Иванов"
+            android:textColor="#111111"
+            android:textSize="19sp"
+            android:fontFamily="@font/montserrat_semibold" />
+
+        <TextView
+            android:id="@+id/tvJoined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:text="Присоединился в ноябре 2025"
+            android:textColor="#777777"
+            android:textSize="14sp"
+            android:fontFamily="@font/montserrat_regular" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:orientation="vertical"
+            android:paddingHorizontal="26dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="8dp"
+                android:text="Электронная почта"
+                android:textColor="#222222"
+                android:textSize="15sp"
+                android:fontFamily="@font/montserrat_medium" />
+
+            <TextView
+                android:id="@+id/tvProfileEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="2dp"
+                android:paddingBottom="14dp"
+                android:textColor="#777777"
+                android:textSize="13sp"
+                android:fontFamily="@font/montserrat_regular" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#D9DDE3" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="12dp"
+                android:text="Пароль"
+                android:textColor="#222222"
+                android:textSize="15sp"
+                android:fontFamily="@font/montserrat_medium" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnChangePassword"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="25dp"
+                android:gravity="start|center_vertical"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="8dp"
+                android:text="Поменять пароль"
+                android:textAllCaps="false"
+                android:textColor="#6845A3"
+                android:textSize="13sp"
+                app:backgroundTint="@android:color/transparent" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#D9DDE3" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="12dp"
+                android:text="Пол"
+                android:textColor="#222222"
+                android:textSize="15sp"
+                android:fontFamily="@font/montserrat_medium" />
+
+            <TextView
+                android:id="@+id/tvProfileGender"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="2dp"
+                android:paddingBottom="14dp"
+                android:textColor="#777777"
+                android:textSize="13sp"
+                android:fontFamily="@font/montserrat_regular" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#D9DDE3" />
+
+            <TextView
+                android:id="@+id/tvGoogleAccount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="12dp"
+                android:paddingBottom="14dp"
+                android:text="Google"
+                android:textColor="#222222"
+                android:textSize="15sp"
+                android:fontFamily="@font/montserrat_medium" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#D9DDE3" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSignOut"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:gravity="start|center_vertical"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="0dp"
+                android:text="Выйти из профиля"
+                android:textAllCaps="false"
+                android:textColor="#222222"
+                android:textSize="14sp"
+                app:backgroundTint="@android:color/transparent" />
+
+            <!-- Kept for the existing Kotlin binding; these fields are not shown in this reference design. -->
+            <TextView android:id="@+id/tvProfileBirthDate" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+            <TextView android:id="@+id/tvProfileLicense" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="64dp"
+    android:background="#FFFFFF"
+    android:elevation="8dp"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:paddingHorizontal="22dp">
+
+    <ImageView
+        android:id="@+id/navHome"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:contentDescription="Главная"
+        android:gravity="center"
+        android:padding="19dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_nav_home"
+        android:tint="#35134D" />
+
+    <ImageView
+        android:id="@+id/navBookings"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:contentDescription="Бронирования"
+        android:padding="20dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_nav_bookings"
+        android:tint="#222222" />
+
+    <ImageView
+        android:id="@+id/navSettings"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:contentDescription="Настройки"
+        android:padding="19dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_nav_settings"
+        android:tint="#35134D" />
+</LinearLayout>
+</LinearLayout>
