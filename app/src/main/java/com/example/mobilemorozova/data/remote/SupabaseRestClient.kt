@@ -16,6 +16,49 @@ class SupabaseRestClient(context: Context) {
     private val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
     val accessToken: String? get() = prefs.getString("access_token", null)
     val userId: String? get() = prefs.getString("user_id", null)
+    private val refreshToken: String? get() = prefs.getString("refresh_token", null)
+
+    companion object {
+        private val refreshLock = Any()
+    }
+    suspend fun restoreSession(): Boolean = withContext(Dispatchers.IO) {
+        if (userId.isNullOrBlank()) return@withContext false
+        val expiry = prefs.getLong("expires_at", 0L)
+        if (refreshToken.isNullOrBlank()) {
+            return@withContext false
+        }
+        try {
+            if (expiry == 0L || System.currentTimeMillis() / 1000 >= expiry - 60) {
+                refreshSession()
+            }
+            true
+        } catch (e: Exception) {
+            android.util.Log.w("SUPABASE_AUTH", "Не удалось восстановить сессию", e)
+            false
+        }
+    }
+
+    private fun refreshSession(staleToken: String? = null) {
+        synchronized(refreshLock) {
+            if (staleToken != null && accessToken != staleToken) return
+            val token = refreshToken ?: throw IllegalStateException("Сессия истекла. Войдите снова.")
+            val response = JSONObject(request(
+                "/auth/v1/token?grant_type=refresh_token", "POST",
+                JSONObject().put("refresh_token", token).toString(),
+                allowRefresh = false
+            ))
+            saveSession(response, userId)
+        }
+    }
+
+    private fun validAccessToken(): String? {
+        val token = accessToken ?: return null
+        val expiry = prefs.getLong("expires_at", 0L)
+        if (expiry > 0L && System.currentTimeMillis() / 1000 >= expiry - 60 && refreshToken != null) {
+            refreshSession(token)
+        }
+        return accessToken
+    }
 
 
     private fun request(
@@ -25,7 +68,8 @@ class SupabaseRestClient(context: Context) {
         bearer: String? = null,
         contentType: String = "application/json",
         bytes: ByteArray? = null,
-        extraHeaders: Map<String, String> = emptyMap()
+        extraHeaders: Map<String, String> = emptyMap(),
+        allowRefresh: Boolean = true
     ): String {
 
         check(
@@ -34,6 +78,10 @@ class SupabaseRestClient(context: Context) {
         ) {
             "Добавьте SUPABASE_PUBLISHABLE_KEY в local.properties."
         }
+
+        val effectiveBearer = if (allowRefresh && bearer != null && bearer == accessToken) {
+            validAccessToken()
+        } else bearer
 
         val connection = (
                 URL("$baseUrl$path").openConnection() as HttpURLConnection
@@ -48,10 +96,9 @@ class SupabaseRestClient(context: Context) {
                 setRequestProperty("apikey", apiKey)
                 setRequestProperty(
                     "Authorization",
-                    "Bearer ${bearer ?: apiKey}"
+                    "Bearer ${effectiveBearer ?: apiKey}"
                 )
 
-                // Тип отправляемых данных
                 setRequestProperty("Content-Type", contentType)
 
                 if (bytes != null || body != null) {
@@ -63,7 +110,6 @@ class SupabaseRestClient(context: Context) {
                 }
             }
 
-        // Отправка тела запроса
         if (bytes != null) {
             connection.outputStream.use { output ->
                 output.write(bytes)
@@ -74,7 +120,6 @@ class SupabaseRestClient(context: Context) {
             }
         }
 
-        // Получение ответа
         val code = connection.responseCode
 
         android.util.Log.d(
@@ -98,6 +143,13 @@ class SupabaseRestClient(context: Context) {
         }.orEmpty()
 
         connection.disconnect()
+
+        if (code == 401 && allowRefresh && bearer != null &&
+            refreshToken != null && !path.startsWith("/auth/v1/")) {
+            refreshSession(effectiveBearer)
+            return request(path, method, body, accessToken, contentType, bytes,
+                extraHeaders, allowRefresh = false)
+        }
 
         if (code !in 200..299) {
 
@@ -163,8 +215,11 @@ class SupabaseRestClient(context: Context) {
     }
 
     suspend fun signOut() = withContext(Dispatchers.IO) {
-        accessToken?.let { request("/auth/v1/logout", "POST", bearer = it) }
-        prefs.edit().clear().apply()
+        try {
+            accessToken?.let { request("/auth/v1/logout", "POST", bearer = it, allowRefresh = false) }
+        } finally {
+            prefs.edit().clear().apply()
+        }
     }
 
     suspend fun fetchCurrentUserId(access: String): String = withContext(Dispatchers.IO) {
@@ -174,16 +229,27 @@ class SupabaseRestClient(context: Context) {
         uid
     }
 
-    fun saveOAuthTokens(access: String, uid: String) {
-        prefs.edit().putString("access_token", access).putString("user_id", uid).apply()
+    fun saveOAuthTokens(access: String, uid: String, refresh: String?, expiresIn: Long?) {
+        val editor = prefs.edit().putString("access_token", access).putString("user_id", uid)
+        if (!refresh.isNullOrBlank()) editor.putString("refresh_token", refresh)
+        if (expiresIn != null && expiresIn > 0) {
+            editor.putLong("expires_at", System.currentTimeMillis() / 1000 + expiresIn)
+        }
+        editor.apply()
     }
 
     private fun saveSession(json: JSONObject?, fallbackId: String?) {
         if (json == null) return
         val token = json.optString("access_token")
         val uid = json.optJSONObject("user")?.optString("id")?.takeIf { it.isNotBlank() } ?: fallbackId
-        if (token.isNotBlank()) prefs.edit().putString("access_token", token).apply()
-        if (!uid.isNullOrBlank()) prefs.edit().putString("user_id", uid).apply()
+        val editor = prefs.edit()
+        if (token.isNotBlank()) editor.putString("access_token", token)
+        if (!uid.isNullOrBlank()) editor.putString("user_id", uid)
+        val refresh = json.optString("refresh_token")
+        if (refresh.isNotBlank()) editor.putString("refresh_token", refresh)
+        val expiresIn = json.optLong("expires_in", 0L)
+        if (expiresIn > 0L) editor.putLong("expires_at", System.currentTimeMillis() / 1000 + expiresIn)
+        editor.apply()
     }
 
     suspend fun testConnection(): String =
@@ -196,18 +262,6 @@ class SupabaseRestClient(context: Context) {
 
             "Соединение с Supabase успешно!"
         }
-
-    suspend fun testDatabase(): String =
-        withContext(Dispatchers.IO) {
-
-            request(
-                path = "/rest/v1/profiles?select=id&limit=1",
-                method = "GET"
-            )
-
-            "Подключение к таблице profiles успешно!"
-        }
-
 
     suspend fun getCars(query: String? = null): List<JSONObject> = withContext(Dispatchers.IO) {
         val filter = if (query.isNullOrBlank()) "" else
@@ -292,7 +346,16 @@ class SupabaseRestClient(context: Context) {
                 token
             )
         )
-        "$baseUrl${response.optString("signedURL")}"
+        val signedPath = response.optString("signedURL")
+        if (signedPath.isBlank()) {
+            throw IllegalStateException("Supabase Storage не вернул ссылку на фотографию.")
+        }
+        when {
+            signedPath.startsWith("https://") || signedPath.startsWith("http://") -> signedPath
+            signedPath.startsWith("/storage/v1/") -> "$baseUrl$signedPath"
+            signedPath.startsWith("/object/") -> "$baseUrl/storage/v1$signedPath"
+            else -> "$baseUrl/storage/v1/${signedPath.trimStart('/')}"
+        }
     }
 
 }

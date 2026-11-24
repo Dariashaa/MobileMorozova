@@ -23,6 +23,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        findViewById<android.view.View>(com.example.mobilemorozova.R.id.navHome).isSelected = true
         adapter = CarAdapter(
             onDetails = { car -> startActivity(Intent(this, CarDetailsActivity::class.java).putExtra(CarDetailsActivity.EXTRA_CAR, org.json.JSONObject().put("id", car.id).put("brand", car.brand).put("model", car.model).put("price_per_day", car.pricePerDay).put("transmission", car.transmission).put("fuel_type", car.fuelType).put("image_url", car.imageUrl).put("address", car.address).toString())) },
             onBook = { car -> startActivity(Intent(this, com.example.mobilemorozova.presentation.booking.BookingActivity::class.java).putExtra(com.example.mobilemorozova.presentation.booking.BookingActivity.EXTRA_CAR, org.json.JSONObject().put("id", car.id).put("brand", car.brand).put("model", car.model).put("price_per_day", car.pricePerDay).put("transmission", car.transmission).put("fuel_type", car.fuelType).put("image_url", car.imageUrl).put("address", car.address).toString())) }

@@ -17,8 +17,7 @@
         android:gravity="center"
         android:padding="19dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_nav_home"
-        android:tint="#35134D" />
+        android:src="@drawable/ic_bottom_home" />
 
     <ImageView
         android:id="@+id/navBookings"
@@ -28,8 +27,7 @@
         android:contentDescription="Бронирования"
         android:padding="20dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_nav_bookings"
-        android:tint="#222222" />
+        android:src="@drawable/ic_bottom_bookings" />
 
     <ImageView
         android:id="@+id/navSettings"
@@ -39,6 +37,5 @@
         android:contentDescription="Настройки"
         android:padding="19dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_nav_settings"
-        android:tint="#35134D" />
+        android:src="@drawable/ic_bottom_settings" />
 </LinearLayout>

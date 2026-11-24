@@ -134,41 +134,50 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="18dp"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCarBook"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
+                android:layout_height="44dp"
+                android:layout_weight="1.2"
                 android:fontFamily="@font/montserrat_regular"
                 android:text="Забронировать"
                 android:textAllCaps="false"
                 android:textColor="@android:color/white"
-                android:textSize="13sp"
-                app:backgroundTint="#35134D"
-                app:cornerRadius="9dp"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:paddingHorizontal="4dp"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:insetTop="0dp" />
+                app:backgroundTint="#35134D"
+                app:cornerRadius="8dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCarDetails"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="16dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:fontFamily="@font/montserrat_regular"
                 android:text="Детали"
                 android:textAllCaps="false"
                 android:textColor="#171717"
-                android:textSize="14sp"
-                app:cornerRadius="9dp"
-                android:insetBottom="0dp"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:paddingHorizontal="4dp"
+                android:minWidth="0dp"
                 android:insetTop="0dp"
+                android:insetBottom="0dp"
+                app:cornerRadius="8dp"
                 app:strokeColor="#35134D"
                 app:strokeWidth="1dp" />
+
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

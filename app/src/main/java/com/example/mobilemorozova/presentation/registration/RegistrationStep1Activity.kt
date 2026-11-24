@@ -21,14 +21,11 @@ class RegistrationStep1Activity : AppCompatActivity() {
         // Восстанавливаем ранее введённые данные.
         binding.etEmail.setText(RegistrationData.email)
         binding.etPassword.setText(RegistrationData.password)
-        // Повторный пароль намеренно не сохраняем отдельно:
-        // пользователь может подтвердить его повторно.
 
         binding.btnBack.setOnClickListener {
             finish()
         }
 
-        // Проверяем состояние кнопки при каждом изменении полей.
         binding.etEmail.doAfterTextChanged {
             binding.tilEmail.error = null
             updateNextButtonState()
@@ -56,13 +53,7 @@ class RegistrationStep1Activity : AppCompatActivity() {
         updateNextButtonState()
     }
 
-    /**
-     * Кнопка активна только тогда, когда:
-     * - email имеет корректный формат;
-     * - оба пароля заполнены;
-     * - пароли совпадают;
-     * - пользователь согласился с условиями.
-     */
+
     private fun updateNextButtonState() {
         val email = binding.etEmail.text?.toString()?.trim().orEmpty()
         val password = binding.etPassword.text?.toString().orEmpty()

@@ -190,47 +190,5 @@
         </LinearLayout>
     </LinearLayout>
 
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="64dp"
-    android:background="#FFFFFF"
-    android:elevation="8dp"
-    android:gravity="center"
-    android:orientation="horizontal"
-    android:paddingHorizontal="22dp">
-
-    <ImageView
-        android:id="@+id/navHome"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:contentDescription="Главная"
-        android:gravity="center"
-        android:padding="19dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_nav_home"
-        android:tint="#35134D" />
-
-    <ImageView
-        android:id="@+id/navBookings"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:contentDescription="Бронирования"
-        android:padding="20dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_nav_bookings"
-        android:tint="#222222" />
-
-    <ImageView
-        android:id="@+id/navSettings"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:contentDescription="Настройки"
-        android:padding="19dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_nav_settings"
-        android:tint="#35134D" />
-</LinearLayout>
+    <include layout="@layout/view_bottom_navigation" />
 </LinearLayout>

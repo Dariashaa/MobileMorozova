@@ -30,6 +30,7 @@ class ProfileActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityProfileBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        findViewById<android.view.View>(com.example.mobilemorozova.R.id.navSettings).isSelected = true
         binding.btnBack.setOnClickListener { finish() }
         binding.btnChangeAvatar.setOnClickListener { picker.launch("image/*") }
         binding.btnChangePassword.setOnClickListener { showChangePasswordDialog() }

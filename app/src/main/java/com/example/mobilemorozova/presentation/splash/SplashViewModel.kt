@@ -36,6 +36,7 @@ class SplashViewModel(
     // Проверяем сохранённую сессию Supabase, чтобы пользователь не входил заново при каждом запуске.
     private fun isTokenValid(): Boolean =
         !sessionPreferences.getString("access_token", null).isNullOrBlank() &&
+        !sessionPreferences.getString("refresh_token", null).isNullOrBlank() &&
         !sessionPreferences.getString("user_id", null).isNullOrBlank()
 
     companion object {

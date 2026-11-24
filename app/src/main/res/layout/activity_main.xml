@@ -1,41 +1,126 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="#FFFFFF" android:orientation="vertical">
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:paddingStart="22dp" android:paddingTop="22dp" android:paddingEnd="22dp"
-        android:text="DriveNext" android:textColor="#263044" android:textSize="25sp" android:textStyle="bold"/>
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:paddingStart="22dp" android:paddingTop="5dp" android:paddingEnd="22dp"
-        android:text="Найдите автомобиль для поездки" android:textColor="#777783" android:textSize="14sp"/>
-    <androidx.appcompat.widget.SearchView android:id="@+id/searchView"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp" android:layout_marginTop="12dp"
-        android:queryHint="Марка или модель автомобиля" android:iconifiedByDefault="false"
-        app:queryBackground="@android:color/transparent"/>
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvCars"
-            android:layout_width="match_parent" android:layout_height="match_parent"
-            android:clipToPadding="false" android:paddingHorizontal="16dp"
-            android:paddingTop="8dp" android:paddingBottom="12dp"/>
-        <LinearLayout android:id="@+id/loadingContainer" android:layout_width="match_parent"
-            android:layout_height="match_parent" android:background="#CCFFFFFF" android:gravity="center"
-            android:orientation="vertical" android:visibility="gone">
-            <ProgressBar android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" android:text="Загружаем автомобили..." android:textColor="#263044"/>
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF"
+    android:orientation="vertical">
+
+    <!-- Верхняя часть экрана -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#FAF6FF"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="28dp">
+
+        <!-- Белая строка поиска -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            app:cardBackgroundColor="@android:color/white"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="4dp"
+            app:strokeWidth="0dp">
+
+            <androidx.appcompat.widget.SearchView
+                android:id="@+id/searchView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:iconifiedByDefault="false"
+                android:queryHint="Введите марку автомобиля"
+                app:queryBackground="@android:color/transparent"
+                app:iconifiedByDefault="false" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Заголовок -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="42dp"
+            android:fontFamily="@font/montserrat_semibold"
+            android:text="Давайте найдем автомобиль"
+            android:textColor="#171717"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+    <!-- Список автомобилей -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvCars"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp" />
+
+        <!-- Загрузка -->
+        <LinearLayout
+            android:id="@+id/loadingContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#CCFFFFFF"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Загружаем автомобили..."
+                android:textColor="#263044" />
+
         </LinearLayout>
-        <LinearLayout android:id="@+id/errorContainer" android:layout_width="match_parent"
-            android:layout_height="match_parent" android:gravity="center" android:orientation="vertical"
-            android:padding="28dp" android:visibility="gone">
-            <TextView android:id="@+id/tvError" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:gravity="center"
-                android:text="Не удалось загрузить данные. Попробуйте снова." android:textColor="#263044" android:textSize="15sp"/>
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnRetry"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="12dp" android:text="Повторить" android:textAllCaps="false"/>
+
+        <!-- Ошибка загрузки -->
+        <LinearLayout
+            android:id="@+id/errorContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="28dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Не удалось загрузить данные. Попробуйте снова."
+                android:textColor="#263044"
+                android:textSize="15sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRetry"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Повторить"
+                android:textAllCaps="false" />
+
         </LinearLayout>
+
     </FrameLayout>
-    <include layout="@layout/view_bottom_navigation"/>
+
+    <!-- Нижнее меню -->
+    <include layout="@layout/view_bottom_navigation" />
+
 </LinearLayout>

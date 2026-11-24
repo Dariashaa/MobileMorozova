@@ -1,6 +1,11 @@
 package com.example.mobilemorozova.presentation.settings
 
 import android.content.Intent
+import android.graphics.BitmapFactory
+import android.view.View
+import java.net.URL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -18,6 +23,7 @@ class SettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        findViewById<android.view.View>(com.example.mobilemorozova.R.id.navSettings).isSelected = true
         binding.profileRow.setOnClickListener { startActivity(Intent(this, ProfileActivity::class.java)) }
         findViewById<android.view.View>(com.example.mobilemorozova.R.id.navHome).setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
@@ -53,11 +59,37 @@ class SettingsActivity : AppCompatActivity() {
                 .putExtra(Intent.EXTRA_TEXT, "Попробуй DriveNext — сервис аренды автомобилей!")
             startActivity(Intent.createChooser(share, "Пригласить друга"))
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadProfile()
+    }
+
+    private fun loadProfile() {
         lifecycleScope.launch {
             try {
                 val profile = supabase.getMyProfile()
                 binding.tvUserName.text = "${profile.optString("first_name")} ${profile.optString("surname")}".trim().ifBlank { "Пользователь" }
                 binding.tvUserEmail.text = profile.optString("email")
+                val photoPath = profile.optString("profile_photo_path")
+                if (photoPath.isNotBlank() && photoPath != "null") {
+                    try {
+                        val signedUrl = supabase.getSignedPhotoUrl(photoPath)
+                        val bitmap = withContext(Dispatchers.IO) {
+                            URL(signedUrl).openConnection().apply {
+                                connectTimeout = 10000
+                                readTimeout = 10000
+                            }.getInputStream().use { BitmapFactory.decodeStream(it) }
+                        }
+                        if (bitmap != null) {
+                            binding.ivSettingsProfilePhoto.setImageBitmap(bitmap)
+                            binding.ivSettingsProfilePhoto.visibility = View.VISIBLE
+                        }
+                    } catch (_: Exception) {
+                        // Keep the default avatar if photo download fails.
+                    }
+                }
             } catch (_: Exception) {
                 binding.tvUserName.text = "Пользователь"
             }

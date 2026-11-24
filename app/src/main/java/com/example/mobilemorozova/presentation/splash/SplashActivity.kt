@@ -3,6 +3,9 @@ package com.example.mobilemorozova.presentation.splash
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.example.mobilemorozova.data.remote.SupabaseRestClient
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -30,8 +33,17 @@ class SplashActivity : AppCompatActivity() {
                 SplashDestination.LOGIN -> AuthChoiceActivity::class.java
                 SplashDestination.MAIN -> MainActivity::class.java
             }
-            startActivity(Intent(this, target))
-            finish()
+            if (destination == SplashDestination.MAIN) {
+                lifecycleScope.launch {
+                    val restored = SupabaseRestClient(this@SplashActivity).restoreSession()
+                    val next = if (restored) MainActivity::class.java else AuthChoiceActivity::class.java
+                    startActivity(Intent(this@SplashActivity, next))
+                    finish()
+                }
+            } else {
+                startActivity(Intent(this, target))
+                finish()
+            }
         }
     }
 }

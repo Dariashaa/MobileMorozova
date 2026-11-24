@@ -47,6 +47,18 @@ class MyBookingsActivity : AppCompatActivity() {
         }
         scroll.addView(list)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val bottomNav = layoutInflater.inflate(com.example.mobilemorozova.R.layout.view_bottom_navigation, root, false)
+        root.addView(bottomNav)
+        bottomNav.findViewById<View>(com.example.mobilemorozova.R.id.navBookings).isSelected = true
+        bottomNav.findViewById<View>(com.example.mobilemorozova.R.id.navHome).setOnClickListener {
+            startActivity(android.content.Intent(this, com.example.mobilemorozova.presentation.main.MainActivity::class.java)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP))
+            finish()
+        }
+        bottomNav.findViewById<View>(com.example.mobilemorozova.R.id.navSettings).setOnClickListener {
+            startActivity(android.content.Intent(this, com.example.mobilemorozova.presentation.settings.SettingsActivity::class.java))
+            finish()
+        }
         setContentView(root)
         load()
     }

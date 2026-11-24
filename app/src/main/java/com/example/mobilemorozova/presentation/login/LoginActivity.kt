@@ -26,8 +26,6 @@ class LoginActivity : AppCompatActivity() {
             try {
                 val result = supabase.testConnection()
                 android.util.Log.d("SUPABASE_TEST", result)
-                val dbResult = supabase.testDatabase()
-                android.util.Log.d("SUPABASE_TEST", dbResult)
             } catch (e: Exception) {
                 android.util.Log.e(
                     "SUPABASE_TEST",
@@ -85,7 +83,10 @@ class LoginActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 try {
                     val userId = supabase.fetchCurrentUserId(access)
-                    supabase.saveOAuthTokens(access, userId)
+                    supabase.saveOAuthTokens(
+                        access, userId, fragment["refresh_token"],
+                        fragment["expires_in"]?.toLongOrNull()
+                    )
                     openMain()
                 } catch (e: Exception) {
                     Toast.makeText(this@LoginActivity, e.message ?: "Не удалось завершить вход Google.", Toast.LENGTH_LONG).show()
