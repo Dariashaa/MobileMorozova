@@ -2,59 +2,121 @@ package com.example.mobilemorozova.presentation.main
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.Gravity
-import android.widget.*
+import android.view.View
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.example.mobilemorozova.R
+import com.example.mobilemorozova.databinding.ActivityCarDetailsBinding
+import com.example.mobilemorozova.data.remote.SupabaseRestClient
+import com.example.mobilemorozova.data.local.AppDatabase
+import com.example.mobilemorozova.data.local.FavoriteCarEntity
 import com.example.mobilemorozova.domain.model.Car
 import com.example.mobilemorozova.presentation.booking.BookingActivity
+import com.example.mobilemorozova.presentation.booking.MyBookingsActivity
+import com.example.mobilemorozova.presentation.settings.SettingsActivity
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.text.NumberFormat
 import java.util.Locale
 
 class CarDetailsActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityCarDetailsBinding
     private lateinit var car: Car
-    private val prefs by lazy { getSharedPreferences("car_favorites", MODE_PRIVATE) }
-    private fun favoriteKey() = "car_${car.id}"
+    private val supabase by lazy { SupabaseRestClient(this) }
+    private val favoriteDao by lazy { AppDatabase.getInstance(this).favoriteCarDao() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        car = Car.fromJson(JSONObject(intent.getStringExtra(EXTRA_CAR) ?: "{}"))
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(24, 20, 24, 24)
-            setBackgroundColor(-1)
+        binding = ActivityCarDetailsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        val raw = intent.getStringExtra(EXTRA_CAR)
+        val json = runCatching { JSONObject(raw.orEmpty()) }.getOrNull()
+        if (json == null || json.optString("id").isBlank()) {
+            Toast.makeText(this, "Автомобиль не найден", Toast.LENGTH_LONG).show()
+            finish()
+            return
         }
-        val back = TextView(this).apply { text = "‹   Детали автомобиля"; textSize = 21f; setTextColor(0xFF263044.toInt()) }
-        back.setOnClickListener { finish() }
-        root.addView(back)
-        val image = TextView(this).apply {
-            text = "DRIVENEXT"; textSize = 22f; gravity = Gravity.CENTER
-            setBackgroundColor(0xFFF1EFF8.toInt())
+        car = Car.fromJson(json)
+        showCar(json)
+        loadFavoriteState()
+        binding.btnBack.setOnClickListener { finish() }
+        binding.btnFavorite.setOnClickListener {
+            binding.btnFavorite.isEnabled = false
+            lifecycleScope.launch {
+                try {
+                    val isFavorite = withContext(Dispatchers.IO) {
+                        if (favoriteDao.isFavorite(car.id)) {
+                            favoriteDao.deleteById(car.id)
+                            false
+                        } else {
+                            favoriteDao.insert(
+                                FavoriteCarEntity(
+                                    car.id,
+                                    car.brand,
+                                    car.model,
+                                    car.pricePerDay,
+                                    car.transmission,
+                                    car.fuelType,
+                                    car.imageUrl,
+                                    car.address
+                                )
+                            )
+                            true
+                        }
+                    }
+                    setFavoriteIcon(isFavorite)
+                } catch (e: Exception) {
+                    Toast.makeText(this@CarDetailsActivity, "Не удалось обновить избранное: ${e.message}", Toast.LENGTH_LONG).show()
+                } finally {
+                    binding.btnFavorite.isEnabled = true
+                }
+            }
         }
-        root.addView(image, LinearLayout.LayoutParams(-1, 190).apply { topMargin = 24 })
-        root.addView(TextView(this).apply { text = car.title; textSize = 24f; setTextColor(0xFF263044.toInt()); setPadding(0,20,0,8) })
-        root.addView(TextView(this).apply {
-            text = listOf(car.transmission, car.fuelType).filter { it.isNotBlank() }.joinToString(" • ").ifBlank { "Характеристики не указаны" }
-            textSize = 16f; setTextColor(0xFF777783.toInt())
-        })
-        root.addView(TextView(this).apply {
-            text = "${NumberFormat.getNumberInstance(Locale("ru","RU")).format(car.pricePerDay)} ₽ / сутки"
-            textSize = 21f; setTextColor(0xFF5D3B91.toInt()); setPadding(0,18,0,8)
-        })
-        root.addView(TextView(this).apply {
-            text = car.address.ifBlank { "Адрес уточняется после подтверждения бронирования" }
-            textSize = 15f; setTextColor(0xFF555555.toInt()); setPadding(0,8,0,8)
-        })
-        val favorite = Button(this).apply { text = if (prefs.getBoolean(favoriteKey(), false)) "♥ В избранном" else "♡ В избранное" }
-        favorite.setOnClickListener {
-            val next = !prefs.getBoolean(favoriteKey(), false)
-            prefs.edit().putBoolean(favoriteKey(), next).apply()
-            favorite.text = if (next) "♥ В избранном" else "♡ В избранное"
+        binding.btnBook.setOnClickListener {
+            startActivity(Intent(this, BookingActivity::class.java).putExtra(BookingActivity.EXTRA_CAR, raw))
         }
-        root.addView(favorite, LinearLayout.LayoutParams(-1, 52).apply { topMargin = 20 })
-        val book = Button(this).apply { text = "Забронировать" }
-        book.setOnClickListener { startActivity(Intent(this, BookingActivity::class.java).putExtra(BookingActivity.EXTRA_CAR, intent.getStringExtra(EXTRA_CAR))) }
-        root.addView(book, LinearLayout.LayoutParams(-1, 52).apply { topMargin = 12 })
-        setContentView(root)
+        findViewById<View>(R.id.navHome).apply {
+            isSelected = true
+            setOnClickListener { startActivity(Intent(this@CarDetailsActivity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)) }
+        }
+        findViewById<View>(R.id.navBookings).setOnClickListener { startActivity(Intent(this, com.example.mobilemorozova.presentation.favorites.FavoritesActivity::class.java)) }
+        findViewById<View>(R.id.navSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
+        binding.progress.visibility = View.VISIBLE
+        lifecycleScope.launch {
+            try { showCar(supabase.getCarDetails(car.id)) }
+            catch (e: Exception) { Toast.makeText(this@CarDetailsActivity, "Не удалось загрузить данные. Попробуйте снова.", Toast.LENGTH_LONG).show() }
+            finally { binding.progress.visibility = View.GONE }
+        }
+    }
+
+    private fun showCar(json: JSONObject) {
+        car = Car.fromJson(json)
+        val year = json.optString("year").takeUnless { it == "null" }.orEmpty()
+        binding.tvTitle.text = listOf(car.title, year).filter { it.isNotBlank() }.joinToString(" ")
+        binding.tvAddress.text = car.address.ifBlank { "Адрес не указан" }
+        binding.tvDescription.text = json.optString("description").takeUnless { it == "null" }.orEmpty().ifBlank { "Описание пока отсутствует" }
+        binding.tvPrice.text = "${NumberFormat.getNumberInstance(Locale("ru", "RU")).format(car.pricePerDay)} ₽/день"
+    }
+
+    private fun loadFavoriteState() {
+        lifecycleScope.launch {
+            val favorite = withContext(Dispatchers.IO) {
+                favoriteDao.isFavorite(car.id)
+            }
+            setFavoriteIcon(favorite)
+        }
+    }
+
+    private fun setFavoriteIcon(favorite: Boolean) {
+        binding.btnFavorite.setImageResource(
+            if (favorite) R.drawable.ic_favorite_filled
+            else R.drawable.ic_favorite_outline
+        )
+        binding.btnFavorite.contentDescription =
+            if (favorite) "Удалить из избранного" else "В избранное"
     }
     companion object { const val EXTRA_CAR = "car_json" }
 }

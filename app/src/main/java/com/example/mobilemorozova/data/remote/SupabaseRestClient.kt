@@ -263,6 +263,13 @@ class SupabaseRestClient(context: Context) {
             "Соединение с Supabase успешно!"
         }
 
+    suspend fun getCarDetails(id: String): JSONObject = withContext(Dispatchers.IO) {
+        val response = request("/rest/v1/cars?id=eq.${Uri.encode(id)}&select=*", "GET", bearer = accessToken)
+        val array = org.json.JSONArray(response)
+        if (array.length() == 0) throw IllegalStateException("Автомобиль не найден")
+        array.getJSONObject(0)
+    }
+
     suspend fun getCars(query: String? = null): List<JSONObject> = withContext(Dispatchers.IO) {
         val filter = if (query.isNullOrBlank()) "" else
             "&or=(brand.ilike.*${Uri.encode(query)}*,model.ilike.*${Uri.encode(query)}*)"
@@ -326,10 +333,18 @@ class SupabaseRestClient(context: Context) {
                 extraHeaders = mapOf("Prefer" to "return=minimal"))
         }
 
+    suspend fun cancelBooking(id: String) = withContext(Dispatchers.IO) {
+        val uid = userId ?: error("Нет активной сессии")
+        val result = request("/rest/v1/bookings?id=eq.${Uri.encode(id)}&user_id=eq.${Uri.encode(uid)}&status=eq.active", "PATCH",
+            JSONObject().put("status", "cancelled").toString(), accessToken,
+            extraHeaders = mapOf("Prefer" to "return=representation"))
+        check(org.json.JSONArray(result).length() == 1) { "Бронирование уже изменено или недоступно" }
+    }
+
     suspend fun getMyBookings(): List<JSONObject> = withContext(Dispatchers.IO) {
         val uid = userId ?: throw IllegalStateException("Не найден пользователь.")
         val response = request(
-            "/rest/v1/bookings?user_id=eq.${Uri.encode(uid)}&select=id,car_id,start_date,end_date,total_price,insurance_price,deposit,status,cars(brand,model,image_url)&order=created_at.desc",
+            "/rest/v1/bookings?user_id=eq.${Uri.encode(uid)}&select=id,car_id,start_date,end_date,total_price,insurance_price,deposit,status,cars(brand,model,image_url,address)&order=created_at.desc",
             "GET", bearer = accessToken
         )
         val array = org.json.JSONArray(response)

@@ -40,7 +40,7 @@ class ProfileActivity : AppCompatActivity() {
             finish()
         }
         findViewById<android.view.View>(com.example.mobilemorozova.R.id.navBookings).setOnClickListener {
-            startActivity(Intent(this, MyBookingsActivity::class.java))
+            startActivity(Intent(this, com.example.mobilemorozova.presentation.favorites.FavoritesActivity::class.java))
         }
         findViewById<android.view.View>(com.example.mobilemorozova.R.id.navSettings).setOnClickListener { finish() }
         loadProfile()

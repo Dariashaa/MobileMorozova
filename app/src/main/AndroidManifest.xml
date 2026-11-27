@@ -19,6 +19,12 @@
         <activity android:name=".presentation.splash.SplashActivity" android:exported="true" android:theme="@style/Theme.App.Starting">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
+        <activity android:name=".presentation.main.CarDetailsActivity" android:exported="false"/>
+        <activity android:name=".presentation.favorites.FavoritesActivity" android:exported="false"/>
+        <activity android:name=".presentation.booking.BookingActivity" android:exported="false"/>
+        <activity android:name=".presentation.booking.BookingSuccessActivity" android:exported="false"/>
+        <activity android:name=".presentation.booking.BookingDetailsActivity" android:exported="false"/>
+        <activity android:name=".presentation.booking.MyBookingsActivity" android:exported="false"/>
         <activity android:name=".presentation.main.SearchResultsActivity" android:exported="false"/>
 <activity android:name=".presentation.settings.SettingsActivity" android:exported="false"/>
 <activity android:name=".presentation.settings.ProfileActivity" android:exported="false"/>

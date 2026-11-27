@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+    android:background="?attr/selectableItemBackground" android:paddingStart="15dp" android:paddingEnd="44dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="67dp"
+        android:orientation="vertical" android:gravity="center_vertical" android:paddingVertical="10dp">
+        <TextView android:id="@+id/tvBookingTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="15sp" android:fontFamily="@font/montserrat_medium" android:textColor="@color/drive_text" />
+        <TextView android:id="@+id/tvBookingStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:textSize="13sp" android:fontFamily="@font/montserrat_regular" android:textColor="#718399" />
+    </LinearLayout>
+    <View android:id="@+id/bookingDivider" android:layout_width="match_parent" android:layout_height="1dp" android:background="#E9E7ED" />
+</LinearLayout>

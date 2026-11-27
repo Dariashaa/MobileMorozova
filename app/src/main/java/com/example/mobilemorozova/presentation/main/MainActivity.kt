@@ -42,7 +42,7 @@ class MainActivity : AppCompatActivity() {
         })
         findViewById<android.view.View>(com.example.mobilemorozova.R.id.navHome).setOnClickListener { }
         findViewById<android.view.View>(com.example.mobilemorozova.R.id.navBookings).setOnClickListener {
-            startActivity(Intent(this, com.example.mobilemorozova.presentation.booking.MyBookingsActivity::class.java))
+            startActivity(Intent(this, com.example.mobilemorozova.presentation.favorites.FavoritesActivity::class.java))
         }
         findViewById<android.view.View>(com.example.mobilemorozova.R.id.navSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
         loadCars()
