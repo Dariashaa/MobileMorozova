@@ -11,16 +11,24 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MobileMorozova">
+        <activity android:name=".presentation.landlord.AddCarStep1Activity" android:exported="false"/>
+        <activity android:name=".presentation.landlord.LandlordIntroActivity" android:exported="false"/>
         <activity android:name=".presentation.success.RegistrationSuccessActivity" android:exported="false"/>
         <activity android:name=".presentation.registration.RegistrationStep3Activity" android:exported="false"/>
         <activity android:name=".presentation.registration.RegistrationStep2Activity" android:exported="false"/>
         <activity android:name=".presentation.registration.RegistrationStep1Activity" android:exported="false"/>
         <activity android:name=".presentation.auth.AuthChoiceActivity" android:exported="false"/>
+        <activity android:name=".presentation.favorites.FavoritesActivity" android:exported="false" />
         <activity android:name=".presentation.splash.SplashActivity" android:exported="true" android:theme="@style/Theme.App.Starting">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
         <activity android:name=".presentation.main.CarDetailsActivity" android:exported="false"/>
-        <activity android:name=".presentation.favorites.FavoritesActivity" android:exported="false"/>
+        <activity
+            android:name=".presentation.landlord.AddCarStep2Activity"
+            android:exported="false" />
+        <activity
+            android:name=".presentation.landlord.AddCarPhotosActivity"
+            android:exported="false" />
         <activity android:name=".presentation.booking.BookingActivity" android:exported="false"/>
         <activity android:name=".presentation.booking.BookingSuccessActivity" android:exported="false"/>
         <activity android:name=".presentation.booking.BookingDetailsActivity" android:exported="false"/>
@@ -37,5 +45,9 @@
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>
         </provider>
-    </application>
+    
+        <activity
+            android:name=".presentation.landlord.AddCarSuccessActivity"
+            android:exported="false" />
+</application>
 </manifest>

@@ -31,7 +31,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         findViewById<android.view.View>(com.example.mobilemorozova.R.id.navSettings).setOnClickListener { }
         findViewById<android.view.View>(com.example.mobilemorozova.R.id.navBookings).setOnClickListener {
-            startActivity(Intent(this, com.example.mobilemorozova.presentation.favorites.FavoritesActivity::class.java))
+            startActivity(Intent(this, com.example.mobilemorozova.presentation.booking.MyBookingsActivity::class.java))
         }
         binding.rowBookings.setOnClickListener {
             startActivity(Intent(this, com.example.mobilemorozova.presentation.booking.MyBookingsActivity::class.java))
@@ -45,9 +45,12 @@ class SettingsActivity : AppCompatActivity() {
             Toast.makeText(this, "Уведомления о бронированиях будут отображаться в приложении.", Toast.LENGTH_LONG).show()
         }
         binding.rowAddCar.setOnClickListener {
-            androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Подключить автомобиль")
-                .setMessage("Для добавления автомобиля обратитесь к администратору сервиса.")
-                .setPositiveButton("Понятно", null).show()
+            startActivity(
+                Intent(
+                    this,
+                    com.example.mobilemorozova.presentation.landlord.LandlordIntroActivity::class.java
+                )
+            )
         }
         binding.rowHelp.setOnClickListener {
             androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Помощь")

@@ -214,6 +214,88 @@ class SupabaseRestClient(context: Context) {
         path
     }
 
+
+    /** Загружает фото автомобиля в приватный bucket user-documents. Возвращает путь объекта. */
+    suspend fun uploadCarPhoto(context: Context, uri: Uri, index: Int): String =
+        withContext(Dispatchers.IO) {
+            val uid = userId?.takeIf { it.isNotBlank() }
+                ?: throw IllegalStateException("Не найден пользователь. Войдите в аккаунт.")
+            val token = accessToken?.takeIf { it.isNotBlank() }
+                ?: throw IllegalStateException("Нет активной сессии. Войдите в аккаунт.")
+
+            val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
+            if (mime !in setOf("image/jpeg", "image/png", "image/webp")) {
+                throw IllegalArgumentException("Поддерживаются фотографии JPG, PNG и WebP.")
+            }
+
+            val data = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: throw IllegalStateException("Не удалось прочитать выбранную фотографию.")
+            if (data.size > 10 * 1024 * 1024) {
+                throw IllegalArgumentException("Размер фотографии не должен превышать 10 МБ.")
+            }
+
+            val extension = when (mime) {
+                "image/png" -> "png"
+                "image/webp" -> "webp"
+                else -> "jpg"
+            }
+            val path = "$uid/cars/${java.util.UUID.randomUUID()}_$index.$extension"
+
+            request(
+                path = "/storage/v1/object/user-documents/$path",
+                method = "POST",
+                bearer = token,
+                contentType = mime,
+                bytes = data,
+                extraHeaders = mapOf("x-upsert" to "false")
+            )
+            path
+        }
+
+    /** Создаёт автомобиль. price_per_day не передаётся — применяется DEFAULT 2500 из БД. */
+    suspend fun createCar(
+        address: String,
+        year: Int,
+        brand: String,
+        model: String,
+        transmission: String,
+        mileage: Int,
+        description: String,
+        photoPaths: List<String>
+    ): String = withContext(Dispatchers.IO) {
+        val uid = userId?.takeIf { it.isNotBlank() }
+            ?: throw IllegalStateException("Не найден пользователь. Войдите в аккаунт.")
+        val token = accessToken?.takeIf { it.isNotBlank() }
+            ?: throw IllegalStateException("Нет активной сессии. Войдите в аккаунт.")
+        require(photoPaths.isNotEmpty()) { "Добавьте хотя бы одну фотографию автомобиля." }
+
+        val body = JSONObject()
+            .put("owner_id", uid)
+            .put("address", address)
+            .put("year", year)
+            .put("brand", brand)
+            .put("model", model)
+            .put("transmission", transmission)
+            .put("mileage", mileage)
+            .put("description", description)
+            .put("image_url", photoPaths.first())
+            .put("image_urls", org.json.JSONArray(photoPaths))
+            .put("is_available", true)
+
+        val response = request(
+            path = "/rest/v1/cars?select=id",
+            method = "POST",
+            body = body.toString(),
+            bearer = token,
+            extraHeaders = mapOf("Prefer" to "return=representation")
+        )
+        val rows = org.json.JSONArray(response)
+        if (rows.length() == 0) {
+            throw IllegalStateException("Автомобиль не был возвращён Supabase после сохранения.")
+        }
+        rows.getJSONObject(0).getString("id")
+    }
+
     suspend fun signOut() = withContext(Dispatchers.IO) {
         try {
             accessToken?.let { request("/auth/v1/logout", "POST", bearer = it, allowRefresh = false) }
