@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="add_car_button_disabled">#D5D3D9</color>
+    <color name="add_car_disabled_text">#FFFFFF</color>
+</resources>
